@@ -1,6 +1,7 @@
 {
   "name": "customers_daily_ingest",
   "ingestion": {
+    "project": "data-platform-prod",
     "source_bucket": "landing-zone",
     "source_glob": "crm/customers/dt=*/*.jsonl",
     "file_format": "NEWLINE_DELIMITED_JSON",
