@@ -1,0 +1,11 @@
+name: pipeline
+
+# This repo's entire CI/CD. It carries no pipeline logic: being a *-ingestion repo, it
+# inherits the ingestion pipeline from the central repo. Tests, build and deploy-to-Composer
+# all live in qguyot-data-cicd.
+on: [push]
+
+jobs:
+  run:
+    uses: mithy45/qguyot-data-cicd/.github/workflows/ingestion.yml@main
+    secrets: inherit
