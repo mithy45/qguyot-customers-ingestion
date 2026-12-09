@@ -7,10 +7,19 @@
     "target": {
       "project": "data-platform-{{ env }}",
       "dataset": "crm",
-      "table": "customers"
+      "table": "customers_raw"
     },
-    "params": {
-      "raw": "data-platform-{{ env }}.crm.customers_raw"
+    "sql_params": {
+      "target": {
+        "project": "data-platform-{{ env }}",
+        "dataset": "crm",
+        "table": "customers"
+      },
+      "source": {
+        "project": "data-platform-{{ env }}",
+        "dataset": "crm",
+        "table": "customers_raw_*"
+      }
     }
   }
 }

@@ -14,16 +14,18 @@ Companion to the write-up:
   - `bucket` + `glob` — where to read. A **glob** (`*` wildcards), not a regex: Cloud
     Storage and BigQuery match a wildcard in the source URI natively.
   - `file_format` — so the load is typed correctly (`NEWLINE_DELIMITED_JSON` here).
-  - `target: { project, dataset, table }` — the destination table.
-  - `params` — free-form: whatever's in there is injected verbatim into the SQL's Jinja
-    params, on top of `project`/`dataset`/`table`. Nothing is derived automatically — this
-    flow names its own raw staging table here (`params.raw`), there's no platform magic.
-  - flow.json itself is a **Jinja template**: `{{ env }}` is usable anywhere in it (see the
-    `target.project` and `params.raw` values below) — not wired to a real multi-environment
-    pipeline yet, it always resolves to `"dev"`.
-- **`transform.sql`** — `INSERT INTO \`{{ params.project }}.{{ params.dataset }}.{{ params.table }}\`
-  SELECT … FROM \`{{ params.raw }}_*\``: the destination and the raw staging base both come
-  from flow.json; the SQL only adds the standard BigQuery date-shard wildcard (`_*`) itself.
+  - `target: { project, dataset, table }` — where `load_raw` itself writes (the
+    `GCSToBigQueryOperator` destination). `table` is the raw staging's *base* name, no
+    wildcard; the platform only appends the run's date to it.
+  - `sql_params: { target, source }` — both `{ project, dataset, table }`, a separate dict
+    injected into the SQL tasks **as-is**: nothing is derived or guessed by the platform.
+    `source.table` carries the wildcard pattern (`customers_raw_*`) exactly as this flow
+    wants it read — a different concern from `target` above, which the builder never touches.
+  - flow.json itself is a **Jinja template**: `{{ env }}` is usable anywhere in it — not
+    wired to a real multi-environment pipeline yet, it always resolves to `"dev"`.
+- **`transform.sql`** — `INSERT INTO \`{{ params.target.project }}.{{ params.target.dataset }}.{{ params.target.table }}\`
+  SELECT … FROM \`{{ params.source.project }}.{{ params.source.dataset }}.{{ params.source.table }}\``:
+  both tables come straight from `sql_params`, verbatim.
 
 That's it. The DAG that orchestrates *load → transform*, the tests, the build and the
 Composer deployment are all provided by the central pipeline, generated from the repo type.
