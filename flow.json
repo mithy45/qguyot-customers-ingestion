@@ -4,8 +4,13 @@
     "bucket": "landing-zone",
     "glob": "crm/customers/dt=*/*.jsonl",
     "file_format": "NEWLINE_DELIMITED_JSON",
-    "project": "data-platform-prod",
-    "dataset": "crm",
-    "table": "customers"
+    "target": {
+      "project": "data-platform-{{ env }}",
+      "dataset": "crm",
+      "table": "customers"
+    },
+    "params": {
+      "raw": "data-platform-{{ env }}.crm.customers_raw"
+    }
   }
 }
