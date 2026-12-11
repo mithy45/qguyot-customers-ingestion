@@ -1,5 +1,6 @@
 {
   "name": "customers_daily_ingest",
+  "schedule": "0 5 * * *",
   "ingestion": {
     "bucket": "landing-zone",
     "glob": "crm/customers/dt=*/*.jsonl",
